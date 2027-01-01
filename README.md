@@ -2,7 +2,7 @@
 
 Which New York taxi zones are busy right now? This project replays taxi trips as a live stream, counts pickups per zone and sends an alert when a zone gets busy.
 
-**Status:** in progress. The sample data is invented for now, and real 2023 trips come next.
+**Status:** in progress.
 
 ```
 trips.csv -> replay -> Kafka "trips" -> Spark -> Cassandra (counts per zone)
@@ -52,6 +52,8 @@ The tests need Java 17 or newer.
 - `replay/` sends recorded trips to Kafka at 60 times real speed
 - `detector/demand.py` holds the rules, `sink.py` the writes, and `job.py` connects them
 - `schema/tables.cql` creates the Cassandra tables
-- `sample/` holds the trips and the script that makes them
+- `sample/` holds 8,600 real trips from the morning of 10 January 2023, and the script that makes them
+
+Data: [NYC Taxi and Limousine Commission, TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page).
 
 The idea grew out of a big data course.
