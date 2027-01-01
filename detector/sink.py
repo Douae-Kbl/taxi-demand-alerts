@@ -39,6 +39,11 @@ class Sink:
             "INSERT INTO zone_demand (zone_id, window_start, window_end, trips, avg_miles, busy)"
             " VALUES (?, ?, ?, ?, ?, ?)"
         )
+        self.save_by_window = self.session.prepare(
+            "INSERT INTO demand_by_window"
+            " (zone_id, window_start, window_end, trips, avg_miles, busy, day)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?)"
+        )
         self.find_sent = self.session.prepare(
             "SELECT zone_id FROM alerts_sent WHERE zone_id = ? AND window_start = ?"
         )
@@ -57,6 +62,7 @@ class Sink:
         """
         rows = batch.collect()
         self._run(self.save_demand, [tuple(row) for row in rows])
+        self._run(self.save_by_window, [(*row, row.window_start.date()) for row in rows])
 
         busy = [row for row in rows if row.busy]
         found = self._run(self.find_sent, [(r.zone_id, r.window_start) for r in busy])

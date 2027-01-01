@@ -6,6 +6,7 @@ Which New York taxi zones are busy right now? This project replays taxi trips as
 
 ```
 trips.csv -> replay -> Kafka "trips" -> Spark -> Cassandra (counts per zone)
+                                          |     '-> dashboard (map, busy list, history)
                                           |---> Kafka "alerts"    (busy zones)
                                           '---> Kafka "bad-trips" (rejected, with the reason)
 ```
@@ -18,11 +19,7 @@ You need Docker with about 4 GB of memory.
 docker compose up --build
 ```
 
-The first start takes a few minutes. Look for lines such as `batch 4: 33 zone windows, 1 new alerts`. Then, in a second terminal:
-
-```
-docker compose exec cassandra cqlsh -e "SELECT * FROM taxi.zone_demand WHERE zone_id = 132"
-```
+The first start takes a few minutes. Then open http://localhost:8501 and watch the morning of 10 January 2023 in about two minutes.
 
 To start again from zero, run `docker compose down -v` first. Without it, the same trips are sent again and ignored, so you see no new alerts.
 
@@ -52,9 +49,10 @@ The tests need Java 17 or newer.
 
 - `replay/` sends recorded trips to Kafka at 60 times real speed
 - `detector/demand.py` holds the rules, `sink.py` the writes, and `job.py` connects them
+- `dashboard/` shows the live map
 - `schema/tables.cql` creates the Cassandra tables
 - `sample/` holds 8,600 real trips from the morning of 10 January 2023, and the script that makes them
 
-Data: [NYC Taxi and Limousine Commission, TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page).
+Trips and zone map: [NYC Taxi and Limousine Commission, TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page).
 
 The idea grew out of a big data course.

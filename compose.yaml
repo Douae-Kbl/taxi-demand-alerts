@@ -70,7 +70,7 @@ services:
       WINDOW: 10 minutes
       SLIDE: 5 minutes
       ALLOWED_LATENESS: 10 minutes
-      BUSY_TRIPS: "30"
+      BUSY_TRIPS: &busy-trips "30"
       RETRY_SECONDS: "300" # how long to keep trying when Cassandra is down
     volumes: ["checkpoints:/checkpoints"]
 
@@ -78,11 +78,23 @@ services:
     build: ./replay
     depends_on:
       create-topics: {condition: service_completed_successfully}
+      # Start last, so the dashboard shows the morning from its beginning.
+      detector: {condition: service_started}
+      dashboard: {condition: service_started}
     environment:
       KAFKA_BOOTSTRAP: kafka:29092
       SPEED: "60" # one minute of taxi time per real second
     volumes: ["./sample:/sample:ro"]
     command: ["/sample/trips.csv"]
+
+  dashboard:
+    build: ./dashboard
+    depends_on:
+      create-tables: {condition: service_completed_successfully}
+    environment:
+      CASSANDRA_HOST: cassandra
+      BUSY_TRIPS: *busy-trips
+    ports: ["127.0.0.1:8501:8501"]
 
 volumes:
   kafka-data:
