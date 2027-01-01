@@ -30,7 +30,7 @@ To start again from zero, run `docker compose down -v` first. Without it, the sa
 
 | Situation | What happens |
 | --- | --- |
-| A zone has 15 or more pickups in 10 minutes | One alert for that zone and window |
+| A zone has 30 or more pickups in 10 minutes | One alert for that zone and window |
 | A trip arrives more than 10 minutes late | It may be dropped, and the drop is counted in the log |
 | A message cannot be used | It goes to `bad-trips` with the original text and the reason |
 | Cassandra is down | Spark keeps trying for 5 minutes, then stops. The batch runs again on the next start |

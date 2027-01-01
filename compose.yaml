@@ -70,7 +70,7 @@ services:
       WINDOW: 10 minutes
       SLIDE: 5 minutes
       ALLOWED_LATENESS: 10 minutes
-      BUSY_TRIPS: "15"
+      BUSY_TRIPS: "30"
       RETRY_SECONDS: "300" # how long to keep trying when Cassandra is down
     volumes: ["checkpoints:/checkpoints"]
 
