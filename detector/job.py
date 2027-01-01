@@ -10,10 +10,9 @@ from sink import Sink
 
 
 class LateCounter(StreamingQueryListener):
-    """Prints how much was dropped for arriving too late.
+    """Prints how many trips were dropped for arriving too late.
 
-    Spark first groups a batch by zone and window, then drops what is late. So
-    this counts late zone windows per batch, not single trips.
+    The step that removes repeats sees every trip first, so its count is exact.
     """
 
     def __init__(self):
@@ -23,10 +22,14 @@ class LateCounter(StreamingQueryListener):
         pass
 
     def onQueryProgress(self, event):
-        late = sum(op.numRowsDroppedByWatermark for op in event.progress.stateOperators)
+        late = sum(
+            op.numRowsDroppedByWatermark
+            for op in event.progress.stateOperators
+            if op.operatorName == "dedupeWithinWatermark"
+        )
         if late:
             self.total += late
-            print(f"too late: {late} zone windows dropped, {self.total} in total", flush=True)
+            print(f"too late: {late} trips dropped, {self.total} in total", flush=True)
 
     def onQueryIdle(self, event):
         pass

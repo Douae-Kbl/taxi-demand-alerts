@@ -44,9 +44,15 @@ def bad_trips(checked: DataFrame) -> DataFrame:
 def zone_demand(
     trips: DataFrame, window: str, slide: str, allowed_lateness: str, busy_trips: int
 ) -> DataFrame:
-    """Count pickups per zone in overlapping time windows."""
+    """Count pickups per zone in overlapping time windows, each trip once.
+
+    Spark remembers a trip ID for as long as it accepts late trips. A repeat
+    that comes after that is dropped for being too late, so it is not counted
+    either, and the memory needed stays small.
+    """
     return (
         trips.withWatermark("pickup_at", allowed_lateness)
+        .dropDuplicatesWithinWatermark(["trip_id"])
         .groupBy("zone_id", F.window("pickup_at", window, slide).alias("w"))
         .agg(F.count("*").alias("trips"), F.avg("miles").alias("avg_miles"))
         .select(
